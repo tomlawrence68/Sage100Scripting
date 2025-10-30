@@ -1,0 +1,27 @@
+'If oSession.CompanyCode <> "TST" Then
+'	Exit Sub
+'End If
+
+'Desc: Records date that confirmed UDF is check in SO Entry
+
+'By Nicole Ronchetti
+'Version 1.01
+
+'Notes:
+'Version History
+
+
+sNowDate= oSession.SystemDate
+sConfirm = ""
+
+retVal = oBusObj.GetValue("UDF_Confirmed$", sConfirm)
+'retVal = oScript.DebugPrint(sConfirm)
+
+if sConfirm = "Y" then
+
+	'retVal = oScript.DebugPrint(sNowDate)
+	dNewDate = oSession.GetFormattedDate(CStr(sNowDate))
+	'retVal = oScript.DebugPrint(dNewDate)
+	retVal= oBusObj.SetValue("UDF_CONFIRMED_DATE$", dNewDate)
+
+End if

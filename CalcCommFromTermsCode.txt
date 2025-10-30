@@ -1,0 +1,29 @@
+'Desc: Assigns commission percentage based on Terms Code
+
+'By Nicole Ronchetti
+'Version 1.01
+
+'Notes:Will need to create a UDF on terms code and map through to SO Header
+
+'Version History
+'1.01	2013-02-02 Original
+
+' -------------------------SCRIPT START ------------------------------------
+
+nTCommRate = 0
+nASTD = 0
+nTCommDollars = 0
+
+'UDF_COMM_RATE is mapped into SO Sales Order Header from AR Terms Code
+'Alternate way is to use GetChildHandle() from AR_TermsCode_svc 
+'Then Find() the TermsCode then GetValue() on the UDF_COMM_RATE
+
+retVal = oBusObj.GetValue("UDF_COMM_RATE", nTCommRate)
+retVal = oBusObj.GetValue("TotalSubjectToComm", nASTD)
+
+retVal = oBusObj.SetValue("CommissionRate", nTCommRate)
+nTCommDollars = Round(nASTD*nTComm,2)
+retVal = obusObj.SetValue("CommissionAmt", nTCommDollars)
+'Since the script runs on Pre-Write, no need to issue a Write()
+
+' -------------------------SCRIPT END ------------------------------------

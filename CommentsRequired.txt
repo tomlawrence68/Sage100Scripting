@@ -1,0 +1,36 @@
+'If oSession.CompanyCode <> "TST" Then
+'	Exit Sub
+'End If
+
+'Title:InternalComments
+'Desc:  Require UDF_InternalComments when UDF Rush is checked in SO Entry
+'Bus Object: SO_SalesORderHeader
+'Event: Table Pre-Write
+'By Nicole L. Ronchetti
+'Version 1.01
+
+' Client: 
+' VAR: CMSCT
+
+'Notes:
+'Version History
+' 
+' 1.01	2014-04-14 Original
+
+' -------------------------SCRIPT START ------------------------------------
+if oBusObj.EditState = 2 Then 
+	
+		'Init VARs'
+		sComments = "" : sRush = "" : sMSG = "Comments Required"
+
+		'Get Values'
+		retVal = oBusObj.GetValue("UDF_INTERNAL_COMMENTS$", sComments)
+		retVal = oBusObj.GetValue("UDF_RUSH_ORDER$", sRush)
+
+
+		If sRush = "Y" and sComments = "" Then
+				retVal = oScript.SetError(sMSG)
+				retVal = oScript.InvokeButton("fldr.pHeader")
+		End If
+
+End If

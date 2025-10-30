@@ -1,0 +1,12 @@
+Attached is a script example on how to show a progress bar (meter) on version 2013 and higher. The button script is a variation of a common one which updates an Item Number Shadow table from CI_Item (for the purpose of validating a UDF which cannot be done on the standard CI_Item table).
+
+You will see 3 references to ProgressBar() function:
+1) init - to put up the meter
+2) update - to update the blue progress bars
+3) close - to close down the meter.
+
+Some things to note:
+
+a) On Line 101 you'll an "update" of the progress bar is set for every 10 records only (by using the VB Mod function to check the remainder when dividing numbers). I could've easily set that to 25 or 100 or any number. This is a good habit for both performance and avoiding screen weirdness which can occur if you just update the progress bar for every single row.
+
+b) This example won't work well in ABC as it only has around 80 items but will work great on a client's system that has thousands or more. Adjust the UDF names in script as needed.

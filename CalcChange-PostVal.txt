@@ -1,0 +1,59 @@
+' CalcChange-PostVal
+' Desc: Calculate Change Due back to customer buying goods at retail store counter
+'		Invoice Type is set for CA (Cash Sale)
+
+' Bus Object: SO_Invoice_bus
+' Event: Post-Validate
+' Column: UDF_AMT_RCVD
+' Priority: 500
+
+' By CallForHelp.biz
+' Version 1.01 - 2015-02-17
+
+'Notes:
+
+'Version History
+' 1.01 - 2015-02-17 Original
+
+' -------------------------SCRIPT START ------------------------------------
+sInvoiceType = ""
+retVal = oBusObj.GetValue("InvoiceType$", sInvoiceType)
+
+If sInvoiceType = "CA" Then
+
+	retVal = oScript.SetStorageVar("SV_NeedMoreCash", "")
+	nAmtRcvd = Round(value,2)
+
+	retVal = oBusObj.GetValue("TaxableAmt", nTax)
+	retVal = oBusObj.GetValue("NonTaxableAmt", nNonTax)
+	retVal = oBusObj.GetValue("FreightAmt", nFreght)
+	retVal = oBusObj.GetValue("DiscountAmt", nDisc)
+	retVal = oBusObj.GetValue("SalesTaxAmt", nSalesTax)
+
+	'Calc Invoice total as this field does not exist
+	nTotal = Round(nTax + nNonTax + nFreight - nDisc + nSalesTax, 2)
+	'Calc Change due
+	nChangeDue = nAmtRcvd - nTotal
+
+	Select Case nChangeDue
+		Case 0
+			retVal = oScript.SetStorageVar("SV_NeedMoreCash", "N")
+			retVal = oBusObj.SetValue("UDF_CHANGE_DUE", nChangeDue)
+			sMsg = "No change due. Say thank you to customer for providing exact change."
+			rMsg = oSession.AsObject(oSession.UI).MessageBox("", sMsg)
+		Case >0
+			retVal = oScript.SetStorageVar("SV_NeedMoreCash", "N")
+			retVal = oBusObj.SetValue("UDF_CHANGE_DUE", nChangeDue)
+			sMsg = "The Change due to the customer is $" & CStr(nChangeDue)
+			rMsg = oSession.AsObject(oSession.UI).MessageBox("", sMsg)
+		Case <0
+			retVal = oScript.SetStorageVar("SV_NeedMoreCash", "Y")
+			'Do GetStorageVar in Pre-Write and do a SetError(Msg) if this flag is still Y
+			retVal = oScript.SetStorageVar("SV_ChangeDue", CStr(nChangeDue))
+
+			sMsg = "Not enough cash received. Need -$" & CStr(nChangeDue) & " more."
+			rMsg = oSession.AsObject(oSession.UI).MessageBox("", sMsg)
+
+	End Select
+
+End If
